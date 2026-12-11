@@ -94,8 +94,17 @@
 
       <div class="field">
         <label for="file">Spreadsheet (.xls, .xlsx or .csv)</label>
-        <input type="file" id="file" name="file" required
-               accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+        <div class="drop-zone" id="drop-zone">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-zone-text" id="drop-zone-text">Drag and drop a file here, or choose one:</p>
+          <input type="file" id="file" name="file" required aria-describedby="drop-zone-text"
+                 accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+        </div>
       </div>
 
       <div class="field" id="facility-field" hidden>

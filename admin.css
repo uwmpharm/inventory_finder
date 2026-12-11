@@ -90,6 +90,34 @@
   font: inherit;
   padding: 0.6rem 0;
 }
+
+/* ── drag-and-drop zone ── */
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 2px dashed var(--uw-gray-light);
+  border-radius: 10px;
+  background: var(--uw-gray-bg);
+  color: var(--uw-gray-mid);
+  text-align: center;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.drop-zone svg { color: var(--uw-purple-light); }
+.drop-zone-text { margin: 0; }
+.drop-zone:focus-within { border-color: var(--uw-blue); }
+.drop-zone.is-dragover {
+  border-color: var(--uw-purple);
+  border-style: solid;
+  background: #f0eaf8;
+  color: var(--uw-purple);
+}
+.drop-zone.is-dragover svg { color: var(--uw-purple); }
+@media (prefers-reduced-motion: reduce) {
+  .drop-zone { transition: none; }
+}
 .field input:focus-visible,
 .field select:focus-visible,
 .btn-primary:focus-visible,

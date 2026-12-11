@@ -177,6 +177,64 @@ async function onTargetChange() {
 
 $('target').addEventListener('change', onTargetChange);
 $('file').addEventListener('change', readSelectedFile);
+
+/* ─────────────────────────────────────────────
+   DRAG AND DROP
+   Dropped files are put into the native file input, so the rest of the
+   flow (and keyboard users choosing a file normally) works the same way.
+───────────────────────────────────────────── */
+const ACCEPTED_EXT = /\.(xls|xlsx|csv)$/i;
+const dropZone = $('drop-zone');
+let dragDepth = 0;
+
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+
+dropZone.addEventListener('dragenter', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth++;
+  dropZone.classList.add('is-dragover');
+});
+dropZone.addEventListener('dragover', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+dropZone.addEventListener('dragleave', () => {
+  if (--dragDepth <= 0) { dragDepth = 0; dropZone.classList.remove('is-dragover'); }
+});
+dropZone.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  dropZone.classList.remove('is-dragover');
+
+  const files = [...e.dataTransfer.files];
+  const input = $('file');
+  $('upload-error').textContent = '';
+  if (files.length !== 1) {
+    $('upload-error').textContent = 'Drop one file at a time.';
+    return;
+  }
+  if (!ACCEPTED_EXT.test(files[0].name)) {
+    input.setAttribute('aria-invalid', 'true');
+    $('upload-error').textContent = `"${files[0].name}" isn't a spreadsheet. Use an .xls, .xlsx or .csv file.`;
+    return;
+  }
+  const dt = new DataTransfer();
+  dt.items.add(files[0]);
+  input.files = dt.files;
+  input.removeAttribute('aria-invalid');
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+// A file dropped just outside the zone would otherwise open in the browser tab
+// and leave the admin page.
+for (const type of ['dragover', 'drop']) {
+  window.addEventListener(type, e => {
+    if (hasFiles(e) && !dropZone.contains(e.target)) e.preventDefault();
+  });
+}
 $('facility').addEventListener('change', invalidatePreview);
 
 /* ─────────────────────────────────────────────
