@@ -564,6 +564,7 @@ footer {
   letter-spacing: 0.2px;
 }
 footer strong { color: rgba(255,255,255,0.85); }
+footer a { color: rgba(255,255,255,0.85); }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 600px) {

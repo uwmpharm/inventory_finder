@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin | Inventory Finder | UW Medicine</title>
+  <link rel="stylesheet" href="inventory-finder.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="header-logo" href="index.html">
+      <div class="logo-text">
+        <span class="logo-title">UW Medicine</span>
+        <span class="logo-subtitle">University of Washington</span>
+      </div>
+      <div class="logo-divider"></div>
+      <span class="logo-app-name">Inventory Finder · Admin</span>
+    </a>
+    <div class="admin-user" id="admin-user" hidden>
+      <span id="admin-user-email"></span>
+      <button type="button" class="admin-signout" id="signout-btn">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <p class="admin-status" id="app-status" role="status" aria-live="polite"></p>
+
+  <!-- ── SIGN IN ── -->
+  <section class="admin-card" id="signin-view" hidden aria-labelledby="signin-heading">
+    <h1 id="signin-heading">Admin sign in</h1>
+    <form id="signin-form" method="post" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username"
+               spellcheck="false" required enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="field-label-row">
+          <label for="current-password">Password</label>
+          <button type="button" class="link-btn" id="toggle-password"
+                  aria-pressed="false" aria-controls="current-password">Show password</button>
+        </div>
+        <input type="password" id="current-password" name="password"
+               autocomplete="current-password" required enterkeyhint="done">
+      </div>
+      <p class="form-error" id="signin-error" role="alert"></p>
+      <button type="submit" class="btn-primary" id="signin-btn">Sign in</button>
+      <button type="button" class="link-btn" id="forgot-btn">Forgot password?</button>
+    </form>
+  </section>
+
+  <!-- ── SET NEW PASSWORD (after reset link) ── -->
+  <section class="admin-card" id="reset-view" hidden aria-labelledby="reset-heading">
+    <h1 id="reset-heading">Set a new password</h1>
+    <form id="reset-form" method="post" novalidate>
+      <div class="field">
+        <label for="new-password">New password</label>
+        <input type="password" id="new-password" name="new-password"
+               autocomplete="new-password" minlength="8" required
+               aria-describedby="new-password-hint">
+        <span class="hint" id="new-password-hint">Eight or more characters.</span>
+      </div>
+      <p class="form-error" id="reset-error" role="alert"></p>
+      <button type="submit" class="btn-primary">Save password</button>
+    </form>
+  </section>
+
+  <!-- ── NOT AN ADMIN ── -->
+  <section class="admin-card" id="denied-view" hidden aria-labelledby="denied-heading">
+    <h1 id="denied-heading">No admin access</h1>
+    <p>You're signed in, but this account isn't on the admin list. Ask an existing admin to add you.</p>
+  </section>
+
+  <!-- ── UPLOAD ── -->
+  <section class="admin-card" id="upload-view" hidden aria-labelledby="upload-heading">
+    <h1 id="upload-heading">Upload records</h1>
+    <p class="admin-lead">
+      Rows are matched on each table's key columns. If a row in the file matches an existing row,
+      the existing row is overwritten with the file's values. If it doesn't, the row is added.
+    </p>
+
+    <form id="upload-form" method="post" novalidate>
+      <div class="field">
+        <label for="target">Table</label>
+        <select id="target" name="target" required aria-describedby="target-hint"></select>
+        <span class="hint" id="target-hint"></span>
+      </div>
+
+      <div class="field">
+        <label for="file">Spreadsheet (.xls, .xlsx or .csv)</label>
+        <input type="file" id="file" name="file" required
+               accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+      </div>
+
+      <div class="field" id="facility-field" hidden>
+        <label for="facility">Facility</label>
+        <select id="facility" name="facility" aria-describedby="facility-hint">
+          <option value="">— Select facility —</option>
+          <option value="HMC-MAIN">Harborview (HMC-MAIN)</option>
+          <option value="UWMC-MAIN">Montlake (UWMC-MAIN)</option>
+          <option value="NWH-MAIN">Northwest (NWH-MAIN)</option>
+        </select>
+        <span class="hint" id="facility-hint">This file has no Pharmacy column. Every row will be assigned to the facility you pick.</span>
+      </div>
+
+      <p class="form-error" id="upload-error" role="alert"></p>
+
+      <div id="preview" hidden>
+        <h2>Preview</h2>
+        <ul class="summary" id="summary"></ul>
+        <div id="mapping"></div>
+        <div tabindex="0" role="region" aria-labelledby="sample-caption" class="table-wrapper">
+          <table class="preview-table" id="sample-table">
+            <caption id="sample-caption">First rows of the file</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-secondary" id="preview-btn">Preview changes</button>
+        <button type="submit" class="btn-primary" id="upload-btn" disabled>Upload</button>
+      </div>
+    </form>
+
+    <p class="result" id="upload-result" role="status" aria-live="polite"></p>
+
+    <h2>Recent uploads</h2>
+    <div tabindex="0" role="region" aria-labelledby="log-caption" class="table-wrapper">
+      <table class="preview-table" id="log-table">
+        <caption id="log-caption">Last 10 uploads</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Table</th>
+              <th scope="col">File</th><th scope="col">Rows</th><th scope="col">Updated</th>
+              <th scope="col">Added</th><th scope="col">Skipped</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>UW Medicine</strong> · Inventory Finder · Admin · For authorized staff use only
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
