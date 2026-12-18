@@ -340,7 +340,14 @@ function parseSheet(wb, columns, keyColumns) {
 
 const INVALID = Symbol('invalid');
 
+// Some exports write text cells as Excel formulas (="11784") to keep leading
+// zeros. In a CSV that arrives as literal text, so strip the wrapper.
+const EXCEL_TEXT = /^\s*="(.*)"\s*$/s;
+const unwrapExcelText = v => (typeof v === 'string' ? v.replace(EXCEL_TEXT, '$1') : v);
+
 function convertCell(rawVal, textVal, type) {
+  rawVal  = unwrapExcelText(rawVal);
+  textVal = unwrapExcelText(textVal);
   if (rawVal == null || String(rawVal).trim() === '') return null;
   if (NUMERIC_TYPES.has(type)) {
     const n = typeof rawVal === 'number' ? rawVal : Number(String(rawVal).replace(/[,\s]/g, ''));
